@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reflex Pulse Pro</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+    <!-- Animated Particle Background (Handled softly by CSS) -->
+    <div id="ambient-mesh" class="background-mesh"></div>
+
+    <main class="app-container">
+        
+        <!-- Preloader / Loading Screen -->
+        <div id="preloader" class="screen">
+            <div class="loader-content">
+                <div class="spinner"></div>
+                <h2>Loading Pulse Pro...</h2>
+            </div>
+        </div>
+
+        <!-- Landing Screen -->
+        <div id="landing-screen" class="screen" style="display: none;">
+            <!-- Header actions -->
+            <div class="top-bar">
+                <button id="btn-stats" class="icon-btn" aria-label="Stats">📊</button>
+                <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙️</button>
+            </div>
+
+            <!-- Logo -->
+            <div class="logo-container">
+                <div class="pulse-ring bg-pulse"></div>
+                <h1 class="logo-text">Reflex<span>Pulse</span><sup class="pro-tag">PRO</sup></h1>
+                <p class="subtitle">Ultimate Reaction Test</p>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="stats-card glass">
+                <span class="label">Best Time</span>
+                <span id="display-best-score" class="value">-- ms</span>
+            </div>
+
+            <!-- Modes selection -->
+            <div class="modes-grid">
+                <button class="mode-btn primary" data-mode="classic">
+                    <span class="mode-icon">⚡</span>
+                    <span class="mode-name">Classic</span>
+                </button>
+                <button class="mode-btn danger" data-mode="hardcore">
+                    <span class="mode-icon">🔥</span>
+                    <span class="mode-name">Hardcore</span>
+                </button>
+                <button class="mode-btn calm" data-mode="zen">
+                    <span class="mode-icon">🧘</span>
+                    <span class="mode-name">Zen Mode</span>
+                </button>
+                <button class="mode-btn duo" data-mode="2player">
+                    <span class="mode-icon">⚔️</span>
+                    <span class="mode-name">2 Player</span>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">Powered by TechTots</div>
+        </div>
+
+        <!-- Single Player Game Screen -->
+        <div id="game-screen" class="screen tap-zone" style="display: none;">
+            <div class="tap-content">
+                <span id="game-icon" class="icon">⏳</span>
+                <h2 id="game-message">Wait for Green...</h2>
+                <p id="game-submessage">Tap anywhere when ready.</p>
+                <p id="hint-text" class="hint-text">Watch out for yellow fake-outs!</p>
+            </div>
+            <button id="btn-quit" class="quit-btn">Quit</button>
+        </div>
+
+        <!-- Duo Mode Game Screen (Split) -->
+        <div id="duo-screen" class="screen" style="display: none;">
+            <button id="btn-quit-duo" class="quit-btn center-quit">Quit</button>
+            
+            <div id="p2-zone" class="split-zone top-zone tap-zone">
+                <div class="tap-content rotated">
+                    <span class="icon" id="p2-icon">⏳</span>
+                    <h2 class="message" id="p2-message">Wait...</h2>
+                    <p class="winner-msg" id="p2-winner">P2 WINS!</p>
+                </div>
+            </div>
+            
+            <div class="split-divider"></div>
+            
+            <div id="p1-zone" class="split-zone bottom-zone tap-zone">
+                <div class="tap-content">
+                    <span class="icon" id="p1-icon">⏳</span>
+                    <h2 class="message" id="p1-message">Wait...</h2>
+                    <p class="winner-msg" id="p1-winner">P1 WINS!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen" style="display: none;">
+            <div class="result-card glass">
+                <h2 id="result-title">Result</h2>
+                <p id="result-mode-tag" class="mode-tag">Classic Mode</p>
+                
+                <div class="time-display">
+                    <span id="reaction-time" class="time-value">--</span>
+                    <span class="unit">ms</span>
+                </div>
+                <p id="result-feedback" class="feedback-text">...</p>
+                
+                <div class="action-buttons">
+                    <button id="btn-replay" class="primary-btn full-width">Play Again</button>
+                    <div class="row-btns">
+                        <button id="btn-home" class="secondary-btn">Home</button>
+                        <button id="btn-share" class="secondary-btn">Share 📤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        
+        <!-- Stats Modal -->
+        <div id="modal-wrapper" class="modal-wrapper" style="display: none;">
+            <div id="modal-stats" class="modal-card pane glass">
+                <div class="modal-header">
+                    <h2>Analytics</h2>
+                    <button class="close-btn" data-close>✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-lbl">Best</span>
+                            <span id="stat-best" class="stat-val">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-lbl">Average</span>
+                            <span id="stat-avg" class="stat-val">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-lbl">Played</span>
+                            <span id="stat-played" class="stat-val">0</span>
+                        </div>
+                    </div>
+                    
+                    <h3 class="achievements-title">Achievements</h3>
+                    <ul id="achievements-list" class="achievements-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                    <button class="primary-btn full-width" data-close style="margin-top: 2rem;">Close Analytics</button>
+                </div>
+            </div>
+
+            <!-- Settings Modal -->
+            <div id="modal-settings" class="modal-card pane glass">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="close-btn" data-close>✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-row">
+                        <span>Sound FX</span>
+                        <label class="switch">
+                          <input type="checkbox" id="toggle-sound" checked>
+                          <span class="slider round"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row theme-selector">
+                        <span>Theme</span>
+                        <div class="theme-options">
+                            <button class="theme-btn active" data-theme="dark">Neon</button>
+                            <button class="theme-btn" data-theme="light">Light</button>
+                            <button class="theme-btn" data-theme="kids">Kids</button>
+                        </div>
+                    </div>
+                    <button class="primary-btn full-width" data-close style="margin-top: 2rem;">Save & Close</button>
+                </div>
+            </div>
+            
+            <div class="modal-overlay" data-close></div>
+        </div>
+
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
